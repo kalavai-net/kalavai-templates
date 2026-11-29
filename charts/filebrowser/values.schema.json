@@ -20,8 +20,9 @@
                 "description": "Run as the specified group ID. Determines file ownership of the uploaded files"
             },
             "pvcs": {
-                "type": "object",
-                "description": "PVCs to expose admin username."
+               "type": "object",
+               "additionalProperties": true,
+               "description": "PVCs to expose admin username."
             }
           }
        },

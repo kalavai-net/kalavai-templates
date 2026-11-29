@@ -625,6 +625,27 @@ entries:
       category: development
       status: beta
     apiVersion: v2
+    appVersion: 0.0.2
+    created: "2026-11-29T21:56:58.291944801Z"
+    description: File Browser provides a file managing interface within a specified
+      directory and it can be used to upload, delete, preview and edit your files.
+    digest: eb77547756b3c05b6b03db6b620f651974c8e9155cf93c092e3736ab9d5c8ecd
+    icon: https://raw.githubusercontent.com/filebrowser/filebrowser/master/docs/static/logo.png
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: filebrowser
+    sources:
+    - https://github.com/filebrowser/filebrowser
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/filebrowser-0.0.2/filebrowser-0.0.2.tgz
+    version: 0.0.2
+  - annotations:
+      category: development
+      status: beta
+    apiVersion: v2
     appVersion: 0.0.1
     created: "2026-11-19T09:37:43.647931208Z"
     description: File Browser provides a file managing interface within a specified
@@ -7289,4 +7310,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-11-23T16:52:35.435759218Z"
+generated: "2026-11-29T21:56:58.292658913Z"

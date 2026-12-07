@@ -23,7 +23,12 @@ qdrant:
   apiKey: null
 
 postgresql:
-  enabled: false
+  external:
+    host: null
+    port: null
+    user: null
+    password: null
+    database: null
 
 ingress:
   enabled: false

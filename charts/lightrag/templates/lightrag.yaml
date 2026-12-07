@@ -147,18 +147,36 @@ spec:
             secretKeyRef:
               name: {{ .Release.Name }}-lightrag-secret
               key: llm_api_key
-      {{- if .Values.postgresql.enabled }}
         - name: POSTGRES_HOST
+          {{- if .Values.postgresql.external.host }}
+          value: {{ .Values.postgresql.external.host }}
+          {{- else }}
           value: "{{ .Release.Name }}-lightrag-db-svc"
+          {{- end }}
         - name: POSTGRES_USER
+          {{- if .Values.postgresql.external.user }}
+          value: {{ .Values.postgresql.external.user }}
+          {{- else }}
           value: "rag"
+          {{- end }}
         - name: POSTGRES_PASSWORD
+          {{- if .Values.postgresql.external.password }}
+          value: {{ .Values.postgresql.external.password }}
+          {{- else }}
           value: "rag"
+          {{- end }}
         - name: POSTGRES_DATABASE
+          {{- if .Values.postgresql.external.database }}
+          value: {{ .Values.postgresql.external.database }}
+          {{- else }}
           value: "rag"
+          {{- end }}
         - name: POSTGRES_PORT
+          {{- if .Values.postgresql.external.port }}
+          value: {{ .Values.postgresql.external.port }}
+          {{- else }}
           value: "5432"
-      {{- end }}
+          {{- end }}
         - name: LIGHTRAG_GRAPH_STORAGE
           value: NetworkXStorage 
         - name: WORKING_DIR

@@ -1,5 +1,5 @@
 apiVersion: v2
-appVersion: 0.0.1
+appVersion: 0.0.2
 description: LightRAG - Simple and Fast Retrieval-Augmented Generation
 icon: https://raw.githubusercontent.com/HKUDS/LightRAG/raw/main/assets/logo.png
 kubeVersion: '>= 1.25.0'
@@ -10,7 +10,7 @@ maintainers:
 name: lightrag
 sources:
 - https://github.com/HKUDS/LightRAG
-version: 0.0.1
+version: 0.0.2
 annotations:
   status: beta
   category: agents

@@ -84,25 +84,30 @@
       "postgresql": {
          "type": "object",
          "properties": {
-            "username": {
-               "type": ["string", "null"],
-               "description": "Built-in Postgres admin username"
-            },
-            "database": {
-               "type": ["string", "null"],
-               "description": "Built-in Postgres default database name"
-            },
-            "password": {
-               "type": ["string", "null"],
-               "description": "Built-in Postgres password to use"
-            },
-            "enabled": {
-               "type": "boolean",
-               "description": "Whether to deploy a built-in postres"
-            },
-            "externalConnectionString": {
-               "type": ["string", "null"],
-               "description": "External PostgreSQL connection string; Only used if postgresql.enabled is false"
+            "external": {
+               "type": "object",
+               "properties": {
+                  "host": {
+                     "type": ["string", "null"],
+                     "description": "External PostgreSQL host; if null, the built-in PostgreSQL will be used"
+                  },
+                  "port": {
+                     "type": ["string", "null"],
+                     "description": "External PostgreSQL port; if null, the built-in PostgreSQL will be used"
+                  },
+                  "user": {
+                     "type": ["string", "null"],
+                     "description": "External PostgreSQL user; if null, the built-in PostgreSQL will be used"
+                  },
+                  "password": {
+                     "type": ["string", "null"],
+                     "description": "External PostgreSQL password; if null, the built-in PostgreSQL will be used"
+                  },
+                  "database": {
+                     "type": ["string", "null"],
+                     "description": "External PostgreSQL database; if null, the built-in PostgreSQL will be used"
+                  }
+               }
             }
          },
          "required": []

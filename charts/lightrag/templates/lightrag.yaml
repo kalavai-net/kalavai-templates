@@ -221,4 +221,25 @@ spec:
 {{- else }}
   type: NodePort
 {{- end }}
-    
+---
+{{- if .Values.service.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-lightrag-ingress
+  labels:
+    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: {{ .Release.Name }}-{{ .Release.Namespace }}-lightrag.{{ .Values.service.ingress.subdomain }}
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-lightrag-svc
+            port:
+              number: 9621 # match internal port
+        path: /
+        pathType: Prefix
+{{- end }}

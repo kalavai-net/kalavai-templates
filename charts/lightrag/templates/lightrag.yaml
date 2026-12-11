@@ -232,7 +232,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: {{ .Release.Name }}-{{ .Release.Namespace }}-lightrag.{{ .Values.service.ingress.subdomain }}
+  - host: {{ .Release.Name }}-{{ .Release.Namespace }}-lightrag.{{ .Values.ingress.subdomain }}
     http:
       paths:
       - backend:

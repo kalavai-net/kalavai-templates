@@ -272,4 +272,29 @@ spec:
   resources:
     requests:
       storage: {{ .Values.pvc.size }}Gi
+  {{- if .Values.system.nodeSelectors }}
+    selector:
+      matchExpressions:
+    {{- if eq .Values.system.nodeSelectorsOps "OR" }}
+      {{- range $k, $v := .Values.system.nodeSelectors }}
+        - key: {{$k}}
+          operator: In
+          values:
+          {{- range $v }}
+          - "{{ . }}"
+          {{- end }}
+      {{- end }}
+    {{- else }}
+      {{- range $k, $v := .Values.system.nodeSelectors }}
+        {{- range $v }}
+        - key: {{ $k }}
+          operator: In
+          values:
+          - "{{ . }}"
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+
+
 {{- end }}

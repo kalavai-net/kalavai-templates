@@ -3219,6 +3219,26 @@ entries:
       category: agents
       status: beta
     apiVersion: v2
+    appVersion: 0.1.3
+    created: "2026-12-12T22:53:15.815035449Z"
+    description: LightRAG - Simple and Fast Retrieval-Augmented Generation
+    digest: 1438c7697741b8231328177c5755da5099e7fbaea63b70428a0fa1bb7663508b
+    icon: https://raw.githubusercontent.com/HKUDS/LightRAG/raw/main/assets/logo.png
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: lightrag
+    sources:
+    - https://github.com/HKUDS/LightRAG
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/lightrag-0.1.3/lightrag-0.1.3.tgz
+    version: 0.1.3
+  - annotations:
+      category: agents
+      status: beta
+    apiVersion: v2
     appVersion: 0.1.2
     created: "2026-12-12T22:10:41.912647666Z"
     description: LightRAG - Simple and Fast Retrieval-Augmented Generation
@@ -7450,4 +7470,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-12T22:10:41.914187244Z"
+generated: "2026-12-12T22:53:15.816167133Z"

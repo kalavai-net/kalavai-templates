@@ -112,6 +112,30 @@
          },
          "required": []
       },
+      "pvc": {
+         "type": "object",
+         "properties": {
+            "enabled": {
+                "type": "boolean",
+                "description": "Enable or disable the Persistent Volume Claim for the LightRAG workspace/prompt/input directories"
+            },
+            "storageClassName": {
+                "type": ["string", "null"],
+                "description": "Storage class name for the Persistent Volume Claim"
+            },
+            "accessModes": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Access modes for the Persistent Volume Claim"
+            },
+            "size": {
+                "type": "integer",
+                "description": "Size of the Persistent Volume Claim in Gi"
+            }
+         }
+      },
       "qdrant": {
          "type": "object",
          "properties": {

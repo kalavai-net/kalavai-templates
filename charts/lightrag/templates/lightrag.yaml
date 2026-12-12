@@ -191,6 +191,15 @@ spec:
         - name: QDRANT_URL
           value: "http://{{ .Release.Name }}-lightrag-qdrant:6333"
       {{- end }}
+    {{- if .Values.pvc.enabled }}
+        volumeMounts:
+        - name: workdir
+          mountPath: /app/data
+      volumes:
+      - name: workdir
+        persistentVolumeClaim:
+          claimName: {{ .Release.Name }}-lightrag-pvc
+    {{- end }}
       resources:
         requests:
           cpu: 0.5
@@ -242,4 +251,23 @@ spec:
               number: 9621 # match internal port
         path: /
         pathType: Prefix
+{{- end }}
+---
+{{- if .Values.pvc.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-lightrag-pvc
+  labels:
+    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    component: lightrag
+spec:
+  accessModes:
+  {{- range .Values.pvc.accessModes }}
+    - {{ . }}
+  {{- end }}
+  storageClassName: {{ .Values.pvc.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.pvc.size }}Gi
 {{- end }}

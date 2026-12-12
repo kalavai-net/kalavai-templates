@@ -30,6 +30,13 @@ postgresql:
     password: null
     database: null
 
+pvc:
+  enabled: true
+  storageClassName: longhorn
+  accessModes:
+    - ReadWriteMany
+  size: 16
+
 ingress:
   enabled: false
   subdomain: spaces.kalavai.net

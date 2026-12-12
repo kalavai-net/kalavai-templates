@@ -98,6 +98,7 @@ spec:
         ports:
         - containerPort: 9621
           name: api
+        env: # https://github.com/HKUDS/LightRAG/blob/main/env.example
         {{- if .Values.system.envFromSecrets }}
         {{- range .Values.system.envFromSecrets }}
         - name: {{ . }}

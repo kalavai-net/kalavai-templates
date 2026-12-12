@@ -9,6 +9,11 @@
                "type": "string",
                "description": "Version of LightRAG chart to use"
             },
+            "env": {
+               "type": "object",
+               "additionalProperties": true,
+               "description": "Environment variables dict to configure LightRAG"
+            },
             "llm": {
                "type": "object",
                "properties": {

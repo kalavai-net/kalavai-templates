@@ -98,7 +98,6 @@ spec:
         ports:
         - containerPort: 9621
           name: api
-        env: # https://honcho.dev/docs/v3/contributing/configuration
         {{- if .Values.system.envFromSecrets }}
         {{- range .Values.system.envFromSecrets }}
         - name: {{ . }}
@@ -108,8 +107,10 @@ spec:
               key: {{ . }}
         {{- end }}
         {{- end }}
-        # - name: UI_TEMPLATES_DIR
-        #   value: "/app/data/ui_templates"
+        {{- range $key, $value := .Values.lightrag.env }}
+        - name: {{ $key }}
+          value: {{ $value | quote }}
+        {{- end }}
         - name: EMBEDDING_BINDING
           value: {{ .Values.lightrag.embedding.binding }}
         - name: EMBEDDING_BINDING_HOST

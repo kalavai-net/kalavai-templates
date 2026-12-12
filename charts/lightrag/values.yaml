@@ -1,5 +1,7 @@
 lightrag:
   version: latest
+  env:
+    LLM_TIMEOUT: 900
   embedding:
     binding: openai
     dim: 1024

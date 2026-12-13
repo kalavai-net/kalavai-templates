@@ -2,6 +2,8 @@ lightrag:
   version: latest
   env:
     LLM_TIMEOUT: 900
+    MAX_PARALLEL_INSERT: 4
+    MAX_ASYNC_LLM: 12
   embedding:
     binding: openai
     dim: 1024

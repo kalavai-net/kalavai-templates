@@ -4663,6 +4663,27 @@ entries:
       category: agents
       status: beta
     apiVersion: v2
+    appVersion: 0.0.5
+    created: "2026-12-14T14:26:38.324797767Z"
+    description: Open WebUI is a home for AI, a self-hosted AI platform that's extensible,
+      feature-rich, user-friendly, and built to run entirely offline.
+    digest: df8e672c0a0061620e759863021dce5527a908079c4182075a93e25fcba77bbe
+    icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/open-webui-light.svg
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: openwebui
+    sources:
+    - https://docs.openwebui.com/
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/openwebui-0.0.5/openwebui-0.0.5.tgz
+    version: 0.0.5
+  - annotations:
+      category: agents
+      status: beta
+    apiVersion: v2
     appVersion: 0.0.4
     created: "2026-10-13T15:18:59.923365053Z"
     description: Open WebUI is a home for AI, a self-hosted AI platform that's extensible,
@@ -7531,4 +7552,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-13T15:48:37.152890676Z"
+generated: "2026-12-14T14:26:38.32556454Z"

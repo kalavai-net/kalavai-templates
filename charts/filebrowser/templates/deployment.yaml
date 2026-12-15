@@ -6,14 +6,17 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+      {{- include "kalavai-base.coreLabels" . | nindent 6 }}
       component: filebrowser
   template:
     metadata:
       labels:
-        kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+        {{- include "kalavai-base.coreLabels" . | nindent 8 }}
         component: filebrowser
     spec:
+      {{- include "kalavai-base.priorityClassName" . | nindent 6 }}
+      {{- include "kalavai-base.affinity" . | nindent 6 }}
+      {{- include "kalavai-base.tolerations" . | nindent 6 }}
       securityContext:
         runAsUser: {{ .Values.filebrowser.runAsUser }}
         runAsGroup: {{ .Values.filebrowser.runAsGroup }}
@@ -41,11 +44,11 @@ metadata:
   name: {{ .Release.Name }}-filebrowser-svc
   labels:
     # must have this!
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 spec:
   selector:
     component: filebrowser
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
   ports:
     - name: http
       port: 80

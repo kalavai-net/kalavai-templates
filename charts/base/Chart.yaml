@@ -1,8 +1,12 @@
 apiVersion: v2
+appVersion: 0.1.1
 name: kalavai-base
-version: 0.1.0
+version: 0.1.1
 type: library
 description: Shared library chart with system-wide values and helpers (affinity, tolerations, env, labels, priority). Add as dependency in child charts.
 maintainers:
   - name: Kalavai
     url: https://kalavai.net
+annotations:
+  status: beta
+  category: system

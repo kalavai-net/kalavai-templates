@@ -2002,6 +2002,23 @@ entries:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/jupyterhub-0.0.1/jupyterhub-0.0.1.tgz
     version: 0.0.1
   kalavai-base:
+  - annotations:
+      category: system
+      status: beta
+    apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-15T16:19:59.697067973Z"
+    description: Shared library chart with system-wide values and helpers (affinity,
+      tolerations, env, labels, priority). Add as dependency in child charts.
+    digest: 055809efb12042a4158b5f0893b285c3067f40eb737fe94aad20a7dd813d9336
+    maintainers:
+    - name: Kalavai
+      url: https://kalavai.net
+    name: kalavai-base
+    type: library
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/kalavai-base-0.1.1/kalavai-base-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v2
     created: "2026-12-15T16:09:56.571297322Z"
     description: Shared library chart with system-wide values and helpers (affinity,
@@ -7591,4 +7608,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-15T16:09:56.571876089Z"
+generated: "2026-12-15T16:19:59.697577841Z"

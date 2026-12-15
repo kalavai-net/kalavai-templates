@@ -1,0 +1,20 @@
+# Default system-wide values provided by kalavai-base.
+# Child charts get these defaults when they declare this chart as a
+# library dependency and merge/import these values. Override per deployment.
+system:
+  jobId: null
+  priorityClassName: ""
+  nodeSelectors: null
+  nodeSelectorsOps: AND
+  nodeAffinityPreferenceKey: null
+  envFromSecrets: null
+
+resources:
+  replicas: 1
+  workerGpuMemory: null
+  workers: 1
+  backend: cuda
+  workingMemory: 16
+  memory: 8
+  cpus: 4
+  gpus: 1

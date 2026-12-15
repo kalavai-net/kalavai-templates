@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "system": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": ["string", "null"],
+          "description": "Job ID to label spawned objects. Defaults to .Release.Name when empty."
+        },
+        "priorityClassName": {
+          "type": ["string", "null"],
+          "description": "PriorityClassName to use for pods."
+        },
+        "nodeSelectors": {
+          "type": ["object", "null"],
+          "description": "Target specific nodes. Format -> key: list of values, e.g. {\"nvidia.com/gpu.product\": [\"A100\", \"H100\"]}",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "nodeSelectorsOps": {
+          "type": ["string", "null"],
+          "enum": ["OR", "AND"],
+          "default": "AND",
+          "description": "Logical operation applied to nodeSelectors. 'OR' = one nodeSelectorTerm per key, 'AND' = single term with all keys."
+        },
+        "nodeAffinityPreferenceKey": {
+          "type": ["null", "string"],
+          "description": "Node affinity preference key (reserved for preferred scheduling)."
+        },
+        "envFromSecrets": {
+          "type": ["array", "object", "null"],
+          "description": "List (or map) of secret names to inject as env vars via secretKeyRef. List form: [\"MY_SECRET\"]. Each entry creates env - name: <entry>, secretKeyRef {name: <entry>, key: <entry>}."
+        }
+      },
+      "additionalProperties": true
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "replicas": {
+            "type": "integer",
+            "description": "Number of replicas to run"
+        },
+        "workerGpuMemory": {
+            "type": ["integer", "null"],
+            "description": "Worker GPU memory limit in GB (multiplied by 1000 for nvidia.com/gpumem resource)"
+        },
+        "workingMemory": {
+            "description": "Temporary storage to use to cache model weights (in GB), should be big enough to hold the model weights. All workers should have enough free disk to accommodate the weights.",
+            "type": "integer"
+        },
+        "workers": {
+            "description": "Number of workers, corresponding to the number of nodes (or machines) that will be used to deploy the model",
+            "type": "integer"
+        },
+        "backend": {
+            "description": "Use 'cuda' (nvidia cards), 'rocm' (AMD cards) or cpu-only backend",
+            "type": "string",
+            "enum": ["cuda", "cpu", "rocm"]
+        },
+        "memory": {
+            "description": "Memory to be used per single worker (final one = memory * workers). Workers should have these many GB of memory available.",
+            "type": "integer"
+        },
+        "cpus": {
+            "description": "CPUs to be used per single worker (final one = cpus * workers). Workers should have these many CPUs available.",
+            "type": "integer"
+        },
+        "gpus": {
+            "description": "GPUs to be used per single worker (final one = gpus * workers). Workers should have these many GPUs available.",
+            "type": "integer"
+        }
+      }
+    }
+  },
+  "required": []
+}

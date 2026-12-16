@@ -625,6 +625,31 @@ entries:
       category: development
       status: beta
     apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-16T13:47:43.751027227Z"
+    dependencies:
+    - name: kalavai-base
+      repository: file://../base
+      version: 0.1.2
+    description: File Browser provides a file managing interface within a specified
+      directory and it can be used to upload, delete, preview and edit your files.
+    digest: 95faa06b4c909b9691437510235c5c55cec0df5f1c9e1e8a87f4568ae71bd740
+    icon: https://raw.githubusercontent.com/filebrowser/filebrowser/master/docs/static/logo.png
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: filebrowser
+    sources:
+    - https://github.com/filebrowser/filebrowser
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/filebrowser-0.1.1/filebrowser-0.1.1.tgz
+    version: 0.1.1
+  - annotations:
+      category: development
+      status: beta
+    apiVersion: v2
     appVersion: 0.1.0
     created: "2026-12-15T16:09:56.331670982Z"
     dependencies:
@@ -2002,6 +2027,23 @@ entries:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/jupyterhub-0.0.1/jupyterhub-0.0.1.tgz
     version: 0.0.1
   kalavai-base:
+  - annotations:
+      category: system
+      status: beta
+    apiVersion: v2
+    appVersion: 0.1.2
+    created: "2026-12-16T13:47:44.016753211Z"
+    description: Shared library chart with system-wide values and helpers (affinity,
+      tolerations, env, labels, priority). Add as dependency in child charts.
+    digest: db06ad7d57099de3def962fc87184341742b76a654deb6c93d96470e4bb3ad01
+    maintainers:
+    - name: Kalavai
+      url: https://kalavai.net
+    name: kalavai-base
+    type: library
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/kalavai-base-0.1.2/kalavai-base-0.1.2.tgz
+    version: 0.1.2
   - annotations:
       category: system
       status: beta
@@ -7608,4 +7650,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-15T16:19:59.697577841Z"
+generated: "2026-12-16T13:47:44.017308152Z"

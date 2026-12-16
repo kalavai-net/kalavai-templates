@@ -2,6 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}-filebrowser
+  labels:
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
+    component: filebrowser
 spec:
   replicas: 1
   selector:
@@ -31,6 +34,8 @@ spec:
         - name: {{$k}}
           mountPath: /srv/{{$k}}
         {{- end }}
+      env:
+        {{- include "kalavai-base.envFromSecrets" . | nindent 8 }}
       volumes:
     {{- range $k, $v := .Values.filebrowser.pvcs }}
       - name: {{$k}}

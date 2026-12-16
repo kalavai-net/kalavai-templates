@@ -89,45 +89,45 @@ tolerations:
 {{- define "kalavai-base.envFromSecrets" -}}
 {{- $sys := .Values.system | default dict -}}
 {{- if $sys.envFromSecrets }}
-  {{- range $sys.envFromSecrets }}
-- name: {{ . }}
+  {{- range $k, $v := $sys.envFromSecrets }}
+- name: {{ $v }}
   valueFrom:
     secretKeyRef:
-      name: {{ . }}
-      key: {{ . }}
+      name: {{ $k }}
+      key: {{ $v }}
   {{- end }}
 {{- end }}
 {{- end -}}
 
-{{- define "kalavai-base.resources-requests" }}
+{{- define "kalavai-base.gpuResources" -}}
 {{- $res := .Values.resources | default dict -}}
-{{- if $res.cpus }}
-requests:
-  cpu: {{ $res.cpus}}
-  memory: {{ $res.memory}}Gi
+{{- if and $res.backend $res.gpus }}
 {{- if eq $res.backend "cuda" }}
-  nvidia.com/gpu: {{ $res.gpus }}
+nvidia.com/gpu: {{ $res.gpus }}
 {{- else if eq $res.backend "rocm" }}
-  amd.com/gpu: {{ $res.gpus }}
+amd.com/gpu: {{ $res.gpus }}
+{{- else }}
 {{- end }}
-  ephemeral-storage: {{ $res.workingMemory}}Gi
 {{- end }}
 {{- end }}
 
-{{- define "kalavai-base.resources-limits" }}
+{{- define "kalavai-base.cpuResources" -}}
 {{- $res := .Values.resources | default dict -}}
 {{- if $res.cpus }}
-limits:
-  cpu: {{ $res.cpus}}
-  memory: {{ $res.memory }}Gi
-{{- if eq $res.backend "cuda" }}
-  nvidia.com/gpu: {{ $res.gpus }}
-  {{ if $res.workerGpuMemory }}
-  nvidia.com/gpumem: {{ mul $res.workerGpuMemory 1000 }}
-  {{ end }}
-{{- else if eq $res.backend "rocm" }}
-  amd.com/gpu: {{ $res.gpus }}
+cpu: {{ $res.cpus }}
 {{- end }}
-  ephemeral-storage: {{ $res.workingMemory}}Gi
+{{- end }}
+
+{{- define "kalavai-base.memoryResources" -}}
+{{- $res := .Values.resources | default dict -}}
+{{- if $res.memory }}
+memory: {{ $res.memory }}
+{{- end }}
+{{- end }}
+
+{{- define "kalavai-base.ephemeralMemoryResources" -}}
+{{- $res := .Values.resources | default dict -}}
+{{- if $res.workingMemory }}
+ephemeral-storage: {{ $res.workingMemory }}
 {{- end }}
 {{- end }}

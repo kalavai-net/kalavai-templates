@@ -10,11 +10,10 @@ system:
   envFromSecrets: null
 
 resources:
-  replicas: 1
   workerGpuMemory: null
   workers: 1
   backend: cuda
   workingMemory: 16
-  memory: 8
-  cpus: 4
+  memory: 4
+  cpus: 2
   gpus: 1

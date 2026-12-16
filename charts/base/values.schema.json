@@ -5,14 +5,6 @@
     "system": {
       "type": "object",
       "properties": {
-        "jobId": {
-          "type": ["string", "null"],
-          "description": "Job ID to label spawned objects. Defaults to .Release.Name when empty."
-        },
-        "priorityClassName": {
-          "type": ["string", "null"],
-          "description": "PriorityClassName to use for pods."
-        },
         "nodeSelectors": {
           "type": ["object", "null"],
           "description": "Target specific nodes. Format -> key: list of values, e.g. {\"nvidia.com/gpu.product\": [\"A100\", \"H100\"]}",
@@ -27,6 +19,14 @@
           "default": "AND",
           "description": "Logical operation applied to nodeSelectors. 'OR' = one nodeSelectorTerm per key, 'AND' = single term with all keys."
         },
+        "jobId": {
+          "type": ["string", "null"],
+          "description": "Job ID to label spawned objects. Defaults to .Release.Name when empty."
+        },
+        "priorityClassName": {
+          "type": ["string", "null"],
+          "description": "PriorityClassName to use for pods."
+        },
         "nodeAffinityPreferenceKey": {
           "type": ["null", "string"],
           "description": "Node affinity preference key (reserved for preferred scheduling)."
@@ -35,8 +35,7 @@
           "type": ["array", "object", "null"],
           "description": "List (or map) of secret names to inject as env vars via secretKeyRef. List form: [\"MY_SECRET\"]. Each entry creates env - name: <entry>, secretKeyRef {name: <entry>, key: <entry>}."
         }
-      },
-      "additionalProperties": true
+      }
     },
     "resources": {
       "type": "object",

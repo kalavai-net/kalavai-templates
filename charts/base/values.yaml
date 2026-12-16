@@ -3,7 +3,7 @@
 # library dependency and merge/import these values. Override per deployment.
 system:
   jobId: null
-  priorityClassName: ""
+  priorityClassName: null
   nodeSelectors: null
   nodeSelectorsOps: AND
   nodeAffinityPreferenceKey: null

@@ -4,87 +4,24 @@ kind: Deployment
 metadata:
   name: {{ .Release.Name }}-hermes
   labels:
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
     component: hermes
 spec:
   replicas: 1
   selector:
     matchLabels:
-      kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+      {{- include "kalavai-base.coreLabels" . | nindent 6 }}
       component: hermes
   template:
     metadata:
       labels:
-        kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+        {{- include "kalavai-base.coreLabels" . | nindent 8 }}
         component: hermes
     spec:
       terminationGracePeriodSeconds: 10
-      {{- if .Values.system.priorityClassName }}
-      priorityClassName: {{ .Values.system.priorityClassName }}
-      {{- end }}
-      tolerations:
-      - key: "node.kubernetes.io/not-ready"
-        operator: Exists
-        effect: NoExecute
-        tolerationSeconds: 10
-      - key: "node.kubernetes.io/unreachable"
-        operator: Exists
-        effect: NoExecute
-        tolerationSeconds: 10
-      - key: "node.kubernetes.io/unknown"
-        operator: Exists
-        effect: NoExecute
-        tolerationSeconds: 10
-      - key: "node.kubernetes.io/memory-pressure"
-        operator: Exists
-        effect: NoSchedule
-      - key: "node.kubernetes.io/disk-pressure"
-        operator: Exists
-        effect: NoSchedule
-      - key: "node.kubernetes.io/pid-pressure"
-        operator: Exists
-        effect: NoSchedule
-      - key: "node.kubernetes.io/network-unavailable"
-        operator: Exists
-        effect: NoSchedule
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 100
-            podAffinityTerm:
-              labelSelector:
-                matchExpressions:
-                - key: kalavai.job.name
-                  operator: In
-                  values:
-                  - {{ .Values.system.jobId | default .Release.Name}}
-              topologyKey: "kubernetes.io/hostname"
-      {{- if .Values.system.nodeSelectors }}
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-          {{- if eq .Values.system.nodeSelectorsOps "OR" }}
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-            - matchExpressions:
-              - key: {{$k}}
-                operator: In
-                values:
-                {{- range $v }}
-                - "{{ . }}"
-                {{- end }}
-            {{ end }}
-          {{- else }}
-            - matchExpressions:
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-              {{ range $v }}
-              - key: {{ $k }}
-                operator: In
-                values:
-                - "{{ . }}"
-              {{ end }}
-            {{ end }}
-          {{- end }}`
-      {{- end }}
+      {{- include "kalavai-base.priorityClassName" . | nindent 6 }}
+      {{- include "kalavai-base.affinity" . | nindent 6 }}
+      {{- include "kalavai-base.tolerations" . | nindent 6 }}
       containers:
       - name: service
         image: "nousresearch/hermes-agent:{{ .Values.hermes.version }}"
@@ -111,15 +48,7 @@ spec:
           name: dashboard
       {{- end }}
         env:
-        {{- if .Values.system.envFromSecrets }}
-        {{- range .Values.system.envFromSecrets }}
-        - name: {{ . }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ . }}
-              key: {{ . }}
-        {{- end }}
-        {{- end }}
+        {{- include "kalavai-base.envFromSecrets" . | nindent 8 }}
         - name: HERMES_DASHBOARD_FILES_ROOT
           value: "/opt"
         - name: HERMES_HOME
@@ -144,29 +73,27 @@ spec:
         {{- end }}
         resources:
           requests:
-            cpu: {{ .Values.resources.cpus }}
-            memory: {{ .Values.resources.memory }}Gi
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
           limits:
-            cpu: {{ .Values.resources.cpus }}
-            memory: {{ .Values.resources.memory }}Gi
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
         volumeMounts:
-        - name: data
-          mountPath: /opt/data
         - name: hermes-config
           mountPath: /root/.hermes
+      {{- if .Values.pvc.enabled }}  
+        - name: data
+          mountPath: /opt/data
+      {{- end }}
       volumes:
+      - name: hermes-config
+        configMap:
+          name: {{ .Release.Name }}-hermes-config
     {{- if .Values.pvc.enabled }}
       - name: data
         persistentVolumeClaim:
           claimName: {{ .Release.Name }}-hermes-pvc
-    {{- else }}
-      - name: data
-        emptyDir:
-          sizeLimit: {{ .Values.resources.workingMemory }}Gi
     {{- end }}
-      - name: hermes-config
-        configMap:
-          name: {{ .Release.Name }}-hermes-config
       restartPolicy: Always
 ---
 {{- if .Values.pvc.enabled }}
@@ -175,7 +102,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .Release.Name }}-hermes-pvc
   labels:
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
     component: hermes
 spec:
   accessModes:
@@ -194,11 +121,11 @@ metadata:
   name: {{ .Release.Name }}-hermes-svc
   labels:
     # must have this!
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 spec:
   selector:
     component: hermes
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
   ports:
     - name: main
       port: 9119

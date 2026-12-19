@@ -3,9 +3,10 @@ hfToken: null
 
 vllm:
   image:
-    tag: v0.35.0-1
+    tag: v0.34.0-1
+  workers: 1
   forceVersion: null
-  extra: --dtype float16 --enforce-eager
+  extra: " "
   loraModules: null
   templateUrl: null
   modelNameOverride: null
@@ -21,7 +22,7 @@ pip_installs: null
 
 autoscaling:
   enabled: false
-  minReplicas: 0
+  minReplicas: 1
   maxReplicas: 1
 
 loadBalancer:
@@ -55,25 +56,6 @@ lmcache:
   remoteUrl: null
   kvTransferConfig: '{"kv_connector":"LMCacheConnectorV1","kv_role":"kv_both"}'
 
-billing:
-  enabled: false
-  interval: 60
-  userId: ""
-
-system:
-  priorityClassName: user-spot-priority
-  nodeSelectors: null
-  nodeSelectorsOps: OR
-  nodeAffinityPreferenceKey: null
-  jobId: null
-  envFromSecrets: {}
-
 resources:
-  replicas: 1
-  workerGpuMemory: null
-  workers: 1
   backend: cuda
-  workingMemory: 16
-  memory: 8
-  cpus: 4
   gpus: 1

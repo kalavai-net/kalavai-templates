@@ -1,39 +1,38 @@
-ARG VLLM_VERSION=v0.11.2
+FROM ghcr.io/kalavai-net/ray-base:latest AS ray
 
-FROM ghcr.io/kalavai-net/ray-base:latest AS base
+FROM python:3.12-slim
 
-FROM ghcr.io/kalavai-net/vllm-rocm-base:${VLLM_VERSION}
+ARG VLLM_VERSION=0.34.0
+ARG VLLM_ROCM_VARIANT=rocm100
 
 WORKDIR /home/ray/workspace
 
-# Get utils scripts
-COPY --from=base /home/ray/workspace/ .
+COPY --from=ray /home/ray/workspace/ .
 
-RUN sudo apt update && sudo apt install -y --no-install-recommends \
-    bc wget ffmpeg curl hipblas hipsparse rocsparse rocrand rocthrust rocsolver rocfft hipcub rocprim g++ && \
-    sudo rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bc \
+    curl \
+    ffmpeg \
+    libnuma1 \
+    libtcmalloc-minimal4 \
+    wget && \
+    rm -rf /var/lib/apt/lists/*
 
-# install dependencies
+RUN pip install --no-cache-dir uv==0.13.17 && \
+    uv venv --python 3.12 --seed /home/ray/workspace/env
+
 COPY common_requirements.txt .
-RUN pip install -r common_requirements.txt --no-cache-dir
-#    pip install git+https://github.com/foundation-model-stack/fastsafetensors.git --no-cache-dir
-# RUN pip install ray[default,serve-grpc]==2.44.1 --no-cache-dir
 
-# install cupy (required for pipeline parallelism)
-ENV CUPY_INSTALL_USE_HIP=1
-ENV ROCM_HOME=/opt/rocm
-ENV HCC_AMD_GPU_TARGET=gfx1100
-#RUN pip install cupy --no-cache-dir
-RUN pip install amd-cupy --extra-index-url https://pypi.amd.com/rocm-7.0.2/simple --no-cache-dir
+RUN VLLM_VERSION="${VLLM_VERSION#v}" && \
+    UV_NO_CACHE=1 uv pip install \
+        --python /home/ray/workspace/env/bin/python \
+        --extra-index-url "https://wheels.vllm.ai/rocm/${VLLM_VERSION}/${VLLM_ROCM_VARIANT}" \
+        -r common_requirements.txt \
+        "vllm==${VLLM_VERSION}"
 
 COPY run_model.sh .
-RUN sudo chmod +x /home/ray/workspace/run_model.sh
+RUN chmod +x /home/ray/workspace/run_model.sh
 
-# Fix for 'HIP error: invalid device ordinal' with Ray on ROCm. See #21457, #12572
-ENV RAY_EXPERIMENTAL_NOSET_ROCR_VISIBLE_DEVICES=1
-ENV RAY_EXPERIMENTAL_NOSET_HIP_VISIBLE_DEVICES=1
-# Performance variables
-ENV SAFETENSORS_FAST_GPU=1
-ENV HIP_FORCE_DEV_KERNARG=1
+ENV PATH="/home/ray/workspace/env/bin:$PATH"
 
 ENTRYPOINT ["/bin/bash"]

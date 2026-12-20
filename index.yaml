@@ -6179,6 +6179,31 @@ entries:
       category: llm
       status: beta
     apiVersion: v2
+    appVersion: 0.4.1
+    created: "2026-12-20T15:44:21.351465868Z"
+    dependencies:
+    - name: kalavai-base
+      repository: file://../base
+      version: 0.1.2
+    description: A high-throughput and memory-efficient inference and serving engine
+      for LLMs
+    digest: ceb80c692efa892ffcc546ff0c47adab4da2ba7571a7f157f49e3e96ca0e8131
+    icon: https://docs.vllm.ai/en/latest/assets/logos/vllm-logo-only-light.ico
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: vllm
+    sources:
+    - https://docs.vllm.ai/
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.4.1/vllm-0.4.1.tgz
+    version: 0.4.1
+  - annotations:
+      category: llm
+      status: beta
+    apiVersion: v2
     appVersion: 0.4.0
     created: "2026-12-19T22:57:21.016035266Z"
     dependencies:
@@ -7751,4 +7776,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-19T22:57:21.016690791Z"
+generated: "2026-12-20T15:44:21.352273488Z"

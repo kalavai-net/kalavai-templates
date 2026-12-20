@@ -16,6 +16,13 @@ priorityClassName: {{ $sys.priorityClassName }}
 {{- end }}
 {{- end -}}
 
+{{- define "kalavai-base.runtimeClassName" -}}
+{{- $res := .Values.resources | default dict -}}
+{{- if eq $res.backend "cuda" }}
+runtimeClassName: nvidia
+{{- end }}
+{{- end -}}
+
 {{- define "kalavai-base.affinity" -}}
 {{- $sys := .Values.system | default dict -}}
 affinity:
@@ -111,6 +118,13 @@ amd.com/gpu: {{ $res.gpus }}
 {{- end }}
 {{- end }}
 
+{{- define "kalavai-base.gpuMemory" -}}
+{{- $res := .Values.resources | default dict -}}
+{{- if $res.workerGpuMemory }}
+nvidia.com/gpumem: {{ $res.workerGpuMemory }}
+{{- end }}
+{{- end }}
+
 {{- define "kalavai-base.cpuResources" -}}
 {{- $res := .Values.resources | default dict -}}
 {{- if $res.cpus }}
@@ -121,13 +135,13 @@ cpu: {{ $res.cpus }}
 {{- define "kalavai-base.memoryResources" -}}
 {{- $res := .Values.resources | default dict -}}
 {{- if $res.memory }}
-memory: {{ $res.memory }}
+memory: {{ $res.memory }}Gi
 {{- end }}
 {{- end }}
 
 {{- define "kalavai-base.ephemeralMemoryResources" -}}
 {{- $res := .Values.resources | default dict -}}
 {{- if $res.workingMemory }}
-ephemeral-storage: {{ $res.workingMemory }}
+ephemeral-storage: {{ $res.workingMemory }}Gi
 {{- end }}
 {{- end }}

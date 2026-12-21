@@ -3,9 +3,10 @@ hfToken: null
 llamacpp:
   repoId: null
   quant: null
+  workers: 1
   serverExtra: null
   imagePullPolicy: IfNotPresent
-  version: v0.8.0-1
+  version: v1.2.0-1
   restartPolicy: Always
 
 litellm:
@@ -17,11 +18,6 @@ litellm:
   baseUrl: null
   kalavaiExtras: '{}'
   key: null
-
-billing:
-  enabled: false
-  interval: 60
-  userId: ""
 
 autoscaling:
   enabled: false
@@ -39,20 +35,6 @@ service:
     enabled: false
     subdomain: spaces.kalavai.net
 
-system:
-  jobId: null
-  priorityClassName: user-spot-priority
-  nodeSelectors: null
-  nodeSelectorsOps: OR
-  nodeAffinityPreferenceKey: null
-  envFromSecrets: {}
-  
 resources:
-  replicas: 1
-  workers: 1
-  workerGpuMemory: null
   backend: cpu
-  workingMemory: 5
-  cpus: 2
-  memory: 8
-  gpus: 1
+  

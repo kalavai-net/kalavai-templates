@@ -2,17 +2,13 @@ apiVersion: kalavai.net/v1
 kind: ServerWorkerSet
 metadata:
   name: {{ .Release.Name }}-llamacpp
+  labels:
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.resources.replicas }}
-  workersPerInstance: {{ sub .Values.resources.workers 1 }}
+  workersPerInstance: {{ sub .Values.llamacpp.workers 1 }}
   labels:
-    kalavai.job.name: {{ .Values.system.jobId}}
-    {{- if .Values.resources.workerGpuMemory }}
-    kalavai/vram: {{ .Values.resources.workerGpuMemory | quote }}
-    {{- end }}
-    {{- if .Values.billing.enabled }}
-    billing: "true"
-    {{- end }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
   service:
     name: {{ .Release.Name }}-llamacpp-service
     port: 8080           
@@ -121,47 +117,10 @@ spec:
   server:
     spec:
       terminationGracePeriodSeconds: 60
-    {{- if eq .Values.resources.backend "cuda" }}
-      runtimeClassName: nvidia
-    {{- end }}
-      affinity:
-      {{- if .Values.resources.nodeAffinityPreferenceKey }}
-        podAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  kalavai.job.name: {{ .Values.system.jobId }}
-              topologyKey: {{ .Values.resources.nodeAffinityPreferenceKey }}
-      {{- end }}
-      {{- if .Values.system.nodeSelectors }}
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-          {{ if eq .Values.system.nodeSelectorsOps "OR" }}
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-            - matchExpressions:
-              - key: {{$k}}
-                operator: In
-                values:
-                {{ range $v }}
-                - "{{ . }}"
-                {{ end }}
-            {{ end }}
-          {{ else }}
-            - matchExpressions:
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-              {{ range $v }}
-              - key: {{ $k }}
-                operator: In
-                values:
-                - "{{ . }}"
-              {{ end }}
-            {{ end }}
-          {{ end }}
-      {{- end }}
-      {{- if .Values.billing.enabled }}
-      serviceAccountName: reader-sa
-      {{- end }}
+      {{- include "kalavai-base.runtimeClassName" . | nindent 6 }}
+      {{- include "kalavai-base.priorityClassName" . | nindent 6 }}
+      {{- include "kalavai-base.affinity" . | nindent 6 }}
+      {{- include "kalavai-base.tolerations" . | nindent 6 }}
       containers:
       - name: llamacpp-leader
         image: ghcr.io/kalavai-net/llamacpp-{{ .Values.resources.backend }}:{{ .Values.llamacpp.version }}
@@ -183,13 +142,7 @@ spec:
             --rpc_servers=$WORKERS \
             --extra='{{ .Values.llamacpp.serverExtra}}'
         env:
-        {{- range $key, $value := .Values.system.envFromSecrets }}
-        - name: {{ $key }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ $value }}
-              key: {{ $key }}
-        {{- end }}
+        {{- include "kalavai-base.envFromSecrets" . | nindent 8 }}
         {{- if .Values.hfToken }}
         - name: HF_TOKEN
           valueFrom:
@@ -208,85 +161,17 @@ spec:
           periodSeconds: 10
         resources:
           requests:
-            cpu: {{ .Values.resources.cpus}}
-            memory: {{ .Values.resources.memory}}Gi
-          {{ if eq .Values.resources.backend "cuda" }}
-            nvidia.com/gpu: {{ .Values.resources.gpus }}
-          {{ else if eq .Values.resources.backend "rocm" }}
-            amd.com/gpu: {{ .Values.resources.gpus }}
-          {{ end }}
-            ephemeral-storage: {{ .Values.resources.workingMemory}}Gi
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
           limits:
-            cpu: {{ .Values.resources.cpus}}
-            memory: {{ .Values.resources.memory}}Gi
-          {{ if eq .Values.resources.backend "cuda" }}
-            nvidia.com/gpu: {{ .Values.resources.gpus }}
-            {{ if .Values.resources.workerGpuMemory }}
-            nvidia.com/gpumem: {{ mul .Values.resources.workerGpuMemory 1000 }}
-            {{ end }}
-          {{ else if eq .Values.resources.backend "rocm" }}
-            amd.com/gpu: {{ .Values.resources.gpus }}
-          {{ end }}
-            ephemeral-storage: {{ .Values.resources.workingMemory}}Gi
-    {{- if .Values.billing.enabled }}  
-      - name: billing-sidecar
-        image: ghcr.io/kalavai-net/kalavai-registrar:latest
-        imagePullPolicy: Always
-        command:
-        - sh
-        - -c
-        - |
-          # 1. Fetch node Info
-          echo "FETCH NODE INFO..."
-          export PROVIDER=$(python3 get_node_label_value.py --in-cluster --node-name $NODE_NAME --label-key kalavai/region)
-          export GPU_TYPE=$(python3 get_node_label_value.py --in-cluster --node-name $NODE_NAME --label-key kalavai/instance)
-          echo "PROVIDER: $PROVIDER"
-          echo "GPU_TYPE: $GPU_TYPE"
-
-          # 2. Wait for model to be ready
-          echo "WAIT FOR MODEL TO BE READY at $GLOBAL_SERVICE_ADDRESS:$GLOBAL_SERVICE_PORT..."
-          /workspace/wait_for_service.sh --servers="$GLOBAL_SERVICE_ADDRESS" --port=$GLOBAL_SERVICE_PORT
-
-          # 3. start heartbeat
-          # VRAM USAGE / minute = billingInterval(mins) * gpuMemPerWorker  * NumWorkers
-          {{- $vramAmount := mul (mul .Values.billing.interval .Values.resources.workerGpuMemory) .Values.resources.workers }}
-          {{- $cpuAmount := mul (mul .Values.billing.interval .Values.resources.cpus) .Values.resources.workers }}
-          {{- $memoryAmount := mul (mul .Values.billing.interval .Values.resources.memory) .Values.resources.workers }}
-          echo "START HEARTBEAT..."
-          python3 usage_event_generator.py
-        env:
-        - name: NODE_NAME
-          valueFrom:
-            fieldRef:
-              fieldPath: spec.nodeName
-        - name: VC_NAMESPACE
-          valueFrom:
-            fieldRef:
-              fieldPath: metadata.namespace
-        - name: USER_ID
-          value: {{ .Values.billing.userId }}
-        - name: INTERVAL_SECONDS
-          value: {{ .Values.billing.interval | quote }}
-        - name: EVENT_TYPE
-          value: usage
-        - name: VRAM_AMOUNT
-          value: {{ $vramAmount | quote }}
-        - name: CPU_AMOUNT
-          value: {{ $cpuAmount | quote }}
-        - name: MEMORY_AMOUNT
-          value: {{ $memoryAmount | quote }}
-        - name: JOB_ID
-          value: {{ .Values.system.jobId }}
-        - name: JOB_NAME
-          value: {{ .Release.Name }}
-        resources:
-          requests:
-            cpu: 0.05
-            memory: 64Mi
-          limits:
-            cpu: 0.1
-            memory: 128Mi
-    {{- end }}
+          {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            # TODO: needs to take sharedMemory into account
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuMemory" . | nindent 12 }}
+            {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
     policy:
     - event: PodFailed
       action: RestartInstance
@@ -299,44 +184,8 @@ spec:
   worker:
     spec:
       terminationGracePeriodSeconds: 60
-    {{- if eq .Values.resources.backend "cuda" }}
-      runtimeClassName: nvidia
-    {{- end }}
-      affinity:
-      {{- if .Values.resources.nodeAffinityPreferenceKey }}
-        podAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  kalavai.job.name: {{ .Values.system.jobId }}
-              topologyKey: {{ .Values.resources.nodeAffinityPreferenceKey }}
-      {{- end }}
-      {{- if .Values.system.nodeSelectors }}
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-          {{ if eq .Values.system.nodeSelectorsOps "OR" }}
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-            - matchExpressions:
-              - key: {{$k}}
-                operator: In
-                values:
-                {{ range $v }}
-                - "{{ . }}"
-                {{ end }}
-            {{ end }}
-          {{ else }}
-            - matchExpressions:
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-              {{ range $v }}
-              - key: {{ $k }}
-                operator: In
-                values:
-                - "{{ . }}"
-              {{ end }}
-            {{ end }}
-          {{ end }}
-      {{- end }}
+      {{- include "kalavai-base.runtimeClassName" . | nindent 6 }}
+      {{- include "kalavai-base.affinity" . | nindent 6 }}
       containers:
       - name: llamacpp-worker
         image: ghcr.io/kalavai-net/llamacpp-{{ .Values.resources.backend }}:{{ .Values.llamacpp.version }}
@@ -350,13 +199,7 @@ spec:
           {{- end }}
           /workspace/run_rpc_worker.sh --rpc_port=50052
         env:
-        {{- range $key, $value := .Values.system.envFromSecrets }}
-        - name: {{ $key }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ $value }}
-              key: {{ $key }}
-        {{- end }}
+        {{- include "kalavai-base.envFromSecrets" . | nindent 8 }}
         {{- if .Values.hfToken }}
         - name: HF_TOKEN
           valueFrom:
@@ -366,26 +209,17 @@ spec:
         {{- end }}
         resources:
           requests:
-            cpu: {{ .Values.resources.cpus}}
-            memory: {{ .Values.resources.memory}}Gi
-          {{ if eq .Values.resources.backend "cuda" }}
-            nvidia.com/gpu: {{ .Values.resources.gpus }}
-          {{ else if eq .Values.resources.backend "rocm" }}
-            amd.com/gpu: {{ .Values.resources.gpus }}
-          {{ end }}
-            ephemeral-storage: {{ .Values.resources.workingMemory}}Gi
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
           limits:
-            cpu: {{ .Values.resources.cpus}}
-            memory: {{ .Values.resources.memory}}Gi
-          {{ if eq .Values.resources.backend "cuda" }}
-            nvidia.com/gpu: {{ .Values.resources.gpus }}
-            {{ if .Values.resources.workerGpuMemory }}
-            nvidia.com/gpumem: {{ mul .Values.resources.workerGpuMemory 1000 }}
-            {{ end }}
-          {{ else if eq .Values.resources.backend "rocm" }}
-            amd.com/gpu: {{ .Values.resources.gpus }}
-          {{ end }}
-            ephemeral-storage: {{ .Values.resources.workingMemory}}Gi
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            # TODO: needs to take sharedMemory into account
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuMemory" . | nindent 12 }}
+            {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
       restartPolicy: {{ .Values.llamacpp.restartPolicy }}
     policy:
     - event: PodFailed
@@ -405,7 +239,7 @@ kind: Ingress
 metadata:
   name: {{ .Release.Name }}-llamacpp-ingress
   labels:
-    kalavai.job.name: {{ .Values.system.jobId }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 spec:
   ingressClassName: traefik
   rules:

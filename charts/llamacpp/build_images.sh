@@ -49,11 +49,3 @@ docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push \
 docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push \
   "${CUDA_TAGS[@]}" --platform=linux/amd64,linux/arm64 \
   -f src/Dockerfile_cuda src/
-
-
-
-
-# docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push -t ghcr.io/kalavai-net/llamacpp-rocm:$IMAGE_TAG --platform=linux/amd64,linux/arm64 -f src/Dockerfile_rocm src/
-# if [ "$PUSH_LATEST" = true ]; then
-#     docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push -t ghcr.io/kalavai-net/llamacpp-rocm:latest --platform=linux/amd64,linux/arm64 -f src/Dockerfile_rocm src/
-# fi

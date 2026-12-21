@@ -25,3 +25,10 @@ LLM_TIMEOUT (240)
 ### For Qwen3 reasoning control deploy by vLLM
 # OPENAI_LLM_EXTRA_BODY='{"chat_template_kwargs": {"enable_thinking": false}}'
 ```
+
+
+## Alternative
+
+EdgeQuake for multi-hop questions
+
+curl -fsSL https://raw.githubusercontent.com/raphaelmansuy/edgequake/edgequake-main/quickstart.sh | sh

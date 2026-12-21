@@ -4,87 +4,24 @@ kind: Deployment
 metadata:
   name: {{ .Release.Name }}-lightrag-server
   labels:
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
     component: lightrag
 spec:
   replicas: 1
   selector:
     matchLabels:
-      kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+      {{- include "kalavai-base.coreLabels" . | nindent 6 }}
       component: lightrag
   template:
     metadata:
       labels:
-        kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+        {{- include "kalavai-base.coreLabels" . | nindent 8 }}
         component: lightrag
     spec:
       terminationGracePeriodSeconds: 10
-      {{- if .Values.system.priorityClassName }}
-      priorityClassName: {{ .Values.system.priorityClassName }}
-      {{- end }}
-      tolerations:
-      - key: "node.kubernetes.io/not-ready"
-        operator: Exists
-        effect: NoExecute
-        tolerationSeconds: 10
-      - key: "node.kubernetes.io/unreachable"
-        operator: Exists
-        effect: NoExecute
-        tolerationSeconds: 10
-      - key: "node.kubernetes.io/unknown"
-        operator: Exists
-        effect: NoExecute
-        tolerationSeconds: 10
-      - key: "node.kubernetes.io/memory-pressure"
-        operator: Exists
-        effect: NoSchedule
-      - key: "node.kubernetes.io/disk-pressure"
-        operator: Exists
-        effect: NoSchedule
-      - key: "node.kubernetes.io/pid-pressure"
-        operator: Exists
-        effect: NoSchedule
-      - key: "node.kubernetes.io/network-unavailable"
-        operator: Exists
-        effect: NoSchedule
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 100
-            podAffinityTerm:
-              labelSelector:
-                matchExpressions:
-                - key: kalavai.job.name
-                  operator: In
-                  values:
-                  - {{ .Values.system.jobId | default .Release.Name}}
-              topologyKey: "kubernetes.io/hostname"
-      {{- if .Values.system.nodeSelectors }}
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-          {{- if eq .Values.system.nodeSelectorsOps "OR" }}
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-            - matchExpressions:
-              - key: {{$k}}
-                operator: In
-                values:
-                {{- range $v }}
-                - "{{ . }}"
-                {{- end }}
-            {{ end }}
-          {{- else }}
-            - matchExpressions:
-            {{ range $k, $v := .Values.system.nodeSelectors }}
-              {{ range $v }}
-              - key: {{ $k }}
-                operator: In
-                values:
-                - "{{ . }}"
-              {{ end }}
-            {{ end }}
-          {{- end }}
-      {{- end }}
+      {{- include "kalavai-base.priorityClassName" . | nindent 6 }}
+      {{- include "kalavai-base.affinity" . | nindent 6 }}
+      {{- include "kalavai-base.tolerations" . | nindent 6 }}
       containers:
       - name: service
         image: "ghcr.io/hkuds/lightrag:{{ .Values.lightrag.version }}"
@@ -99,15 +36,7 @@ spec:
         - containerPort: 9621
           name: api
         env: # https://github.com/HKUDS/LightRAG/blob/main/env.example
-        {{- if .Values.system.envFromSecrets }}
-        {{- range .Values.system.envFromSecrets }}
-        - name: {{ . }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ . }}
-              key: {{ . }}
-        {{- end }}
-        {{- end }}
+        {{- include "kalavai-base.envFromSecrets" . | nindent 8 }}
         {{- range $key, $value := .Values.lightrag.env }}
         - name: {{ $key }}
           value: {{ $value | quote }}
@@ -193,6 +122,13 @@ spec:
         - name: QDRANT_URL
           value: "http://{{ .Release.Name }}-lightrag-qdrant:6333"
       {{- end }}
+        resources:
+          requests:
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+          limits:
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
     {{- if .Values.pvc.enabled }}
         volumeMounts:
         - name: workdir
@@ -202,13 +138,6 @@ spec:
         persistentVolumeClaim:
           claimName: {{ .Release.Name }}-lightrag-pvc
     {{- end }}
-      resources:
-        requests:
-          cpu: 0.5
-          memory: 2Gi
-        limits:
-          cpu: 0.5
-          memory: 2Gi
       restartPolicy: Always
 ---
 apiVersion: v1
@@ -217,11 +146,11 @@ metadata:
   name: {{ .Release.Name }}-lightrag-svc
   labels:
     # must have this!
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 spec:
   selector:
     component: lightrag
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
   ports:
     - name: api
       port: 9621
@@ -239,7 +168,7 @@ kind: Ingress
 metadata:
   name: {{ .Release.Name }}-lightrag-ingress
   labels:
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 spec:
   ingressClassName: traefik
   rules:
@@ -261,7 +190,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .Release.Name }}-lightrag-pvc
   labels:
-    kalavai.job.name: {{ .Values.system.jobId | default .Release.Name }}
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
     component: lightrag
 spec:
   accessModes:
@@ -272,29 +201,5 @@ spec:
   resources:
     requests:
       storage: {{ .Values.pvc.size }}Gi
-  {{- if .Values.system.nodeSelectors }}
-    selector:
-      matchExpressions:
-    {{- if eq .Values.system.nodeSelectorsOps "OR" }}
-      {{- range $k, $v := .Values.system.nodeSelectors }}
-        - key: {{$k}}
-          operator: In
-          values:
-          {{- range $v }}
-          - "{{ . }}"
-          {{- end }}
-      {{- end }}
-    {{- else }}
-      {{- range $k, $v := .Values.system.nodeSelectors }}
-        {{- range $v }}
-        - key: {{ $k }}
-          operator: In
-          values:
-          - "{{ . }}"
-        {{- end }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
-
 
 {{- end }}

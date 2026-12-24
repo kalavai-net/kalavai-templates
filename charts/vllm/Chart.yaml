@@ -17,4 +17,4 @@ dependencies:
   repository: file://../base
 annotations:
   status: beta
-  category: llm
+  category: inference

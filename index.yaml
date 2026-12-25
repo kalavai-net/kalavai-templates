@@ -3638,6 +3638,30 @@ entries:
       category: inference
       status: beta
     apiVersion: v2
+    appVersion: 0.5.2
+    created: "2026-12-25T11:17:49.863439787Z"
+    dependencies:
+    - name: kalavai-base
+      repository: file://../base
+      version: 0.1.2
+    description: LLM inference in C/C++
+    digest: c34e99a0fd0c24f5a6b867cf80d2eac7b8ac70fc4a073b19297249ffe8061319
+    icon: https://user-images.githubusercontent.com/1991296/230134379-7181e485-c521-4d23-a0d6-f7b3b61ba524.png
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: llama.cpp
+    sources:
+    - https://github.com/ggml-org/llama.cpp
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/llama.cpp-0.5.2/llama.cpp-0.5.2.tgz
+    version: 0.5.2
+  - annotations:
+      category: inference
+      status: beta
+    apiVersion: v2
     appVersion: 0.5.1
     created: "2026-12-24T22:37:42.515929209Z"
     dependencies:
@@ -7848,4 +7872,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-24T22:37:42.727635828Z"
+generated: "2026-12-25T11:17:49.863995416Z"

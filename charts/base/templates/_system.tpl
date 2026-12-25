@@ -121,7 +121,7 @@ amd.com/gpu: {{ $res.gpus }}
 {{- define "kalavai-base.gpuMemory" -}}
 {{- $res := .Values.resources | default dict -}}
 {{- if $res.workerGpuMemory }}
-nvidia.com/gpumem: {{ $res.workerGpuMemory }}Gi
+nvidia.com/gpumem: {{ mul (int .Values.resources.workerGpuMemory) 1000 }}
 {{- end }}
 {{- end }}
 

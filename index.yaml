@@ -3638,6 +3638,30 @@ entries:
       category: inference
       status: beta
     apiVersion: v2
+    appVersion: 0.5.3
+    created: "2026-12-25T20:40:30.496358512Z"
+    dependencies:
+    - name: kalavai-base
+      repository: file://../base
+      version: 0.1.2
+    description: LLM inference in C/C++
+    digest: 7052e93730d876b8ff562ea8709507d33ea2b3b04018e13923f2416136734f9a
+    icon: https://user-images.githubusercontent.com/1991296/230134379-7181e485-c521-4d23-a0d6-f7b3b61ba524.png
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: llama.cpp
+    sources:
+    - https://github.com/ggml-org/llama.cpp
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/llama.cpp-0.5.3/llama.cpp-0.5.3.tgz
+    version: 0.5.3
+  - annotations:
+      category: inference
+      status: beta
+    apiVersion: v2
     appVersion: 0.5.2
     created: "2026-12-25T11:17:49.863439787Z"
     dependencies:
@@ -6272,6 +6296,31 @@ entries:
     version: 0.0.1
   vllm:
   - annotations:
+      category: inference
+      status: beta
+    apiVersion: v2
+    appVersion: 0.4.2
+    created: "2026-12-25T20:40:30.731628799Z"
+    dependencies:
+    - name: kalavai-base
+      repository: file://../base
+      version: 0.1.2
+    description: A high-throughput and memory-efficient inference and serving engine
+      for LLMs
+    digest: 3616fad5e0e0409673dee437e5436ccfdbe8dd0fb1697efe051c51e4a4affc64
+    icon: https://docs.vllm.ai/en/latest/assets/logos/vllm-logo-only-light.ico
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: vllm
+    sources:
+    - https://docs.vllm.ai/
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.4.2/vllm-0.4.2.tgz
+    version: 0.4.2
+  - annotations:
       category: llm
       status: beta
     apiVersion: v2
@@ -7872,4 +7921,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-25T11:17:49.863995416Z"
+generated: "2026-12-25T20:40:30.731999622Z"

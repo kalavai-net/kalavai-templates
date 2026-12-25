@@ -129,7 +129,7 @@ spec:
         - sh
         - -c
         - |
-          echo "Starting server..."
+          echo "Starting server with backend {{ .Values.resources.backend }}..."
           {{- if eq .Values.resources.backend "cuda" }}
           nvidia-smi
           {{- end }}

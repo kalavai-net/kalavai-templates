@@ -6,7 +6,7 @@ llamacpp:
   workers: 1
   serverExtra: null
   imagePullPolicy: IfNotPresent
-  version: v1.2.0-1
+  version: v1.2.0-2
   restartPolicy: Always
 
 litellm:

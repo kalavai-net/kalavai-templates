@@ -16,10 +16,12 @@ done
 LLAMACPP_VERSION=${LLAMACPP_VERSION:-"master"}
 IMAGE_TAG="${LLAMACPP_VERSION}-${TEMPLATE_VERSION}"
 CUDA_TAGS=(-t ghcr.io/kalavai-net/llamacpp-cuda:$IMAGE_TAG)
+ROCM_TAGS=(-t ghcr.io/kalavai-net/llamacpp-rocm:$IMAGE_TAG)
 CPU_TAGS=(-t ghcr.io/kalavai-net/llamacpp-cpu:$IMAGE_TAG)
 
 if [ "$PUSH_LATEST" = true ]; then
   CUDA_TAGS+=(-t ghcr.io/kalavai-net/llamacpp-cuda:latest)
+  ROCM_TAGS+=(-t ghcr.io/kalavai-net/llamacpp-rocm:latest)
   CPU_TAGS+=(-t ghcr.io/kalavai-net/llamacpp-cpu:latest)
 fi
 
@@ -27,6 +29,7 @@ echo "Building Llama.cpp version: $LLAMACPP_VERSION"
 echo "Pushing latest: $PUSH_LATEST"
 echo "Image tag: ${IMAGE_TAG[@]}"
 echo "CUDA tags: ${CUDA_TAGS[@]}"
+echo "ROCM tags: ${ROCM_TAGS[@]}"
 echo "CPU tags: ${CPU_TAGS[@]}"
 
 # # CPU only
@@ -49,3 +52,7 @@ docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push \
 docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push \
   "${CUDA_TAGS[@]}" --platform=linux/amd64,linux/arm64 \
   -f src/Dockerfile_cuda src/
+
+# docker buildx build --build-arg LLAMACPP_VERSION=$LLAMACPP_VERSION --push \
+#   "${ROCM_TAGS[@]}" --platform=linux/amd64,linux/arm64 \
+#   -f src/Dockerfile_rocm src/

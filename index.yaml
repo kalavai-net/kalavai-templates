@@ -171,6 +171,28 @@ entries:
     version: 0.0.2
   audiocpp:
   - annotations:
+      category: inference
+      status: beta
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-30T23:00:01.480588105Z"
+    description: An all-in-one, pure C++ inference engine for audio models, powered
+      by ggml. Supports TTS, STT, VAD, voice conversion, music generation, and more,
+      with highly optimized performance.
+    digest: 605b5411778742ec1f17b00c2ee0af12be2ff080b5ecf2beb5b3c10592b220f6
+    icon: https://images.icon-icons.com/3685/PNG/512/github_logo_icon_229278.png
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: audiocpp
+    sources:
+    - https://github.com/0xShug0/audio.cpp
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/audiocpp-0.1.0/audiocpp-0.1.0.tgz
+    version: 0.1.0
+  - annotations:
       category: audio
       status: beta
     apiVersion: v2
@@ -7921,4 +7943,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-25T20:40:30.731999622Z"
+generated: "2026-12-30T23:00:01.70427634Z"

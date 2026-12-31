@@ -5,7 +5,7 @@ metadata:
   labels:
     {{- include "kalavai-base.coreLabels" . | nindent 4 }}
 data:
-  config.ini: |
+  preset.ini: |
     # Models preset config file for all supported models specified in .Values.llamacpp.models dictionary of repo:quant
     {{- range $model, $quant := .Values.llamacpp.models }}
     [{{ $model }}]

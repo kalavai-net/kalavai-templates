@@ -160,7 +160,7 @@ spec:
           periodSeconds: 10
         volumeMounts:
         - name: llamacpp-preset
-          mountPath: /workspace/preset/preset.ini
+          mountPath: /workspace/preset
         resources:
           requests:
             {{- include "kalavai-base.cpuResources" . | nindent 12 }}

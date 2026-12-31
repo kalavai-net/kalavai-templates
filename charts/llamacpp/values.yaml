@@ -1,12 +1,11 @@
 hfToken: null
 
 llamacpp:
-  repoId: null
-  quant: null
+  models: null
   workers: 1
   serverExtra: null
   imagePullPolicy: IfNotPresent
-  version: v1.2.0-2
+  version: v1.2.0-3
   restartPolicy: Always
 
 litellm:

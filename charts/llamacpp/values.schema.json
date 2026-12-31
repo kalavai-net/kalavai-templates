@@ -12,13 +12,10 @@
       "llamacpp": {
          "type": "object",
          "properties": {
-            "repoId": {
-               "description": "Huggingface model id to deploy",
-               "type": "string"
-            },
-            "quant": {
-               "description": "Specific quantization version to select (case insensitive, defaults to Q4_K_M)",
-               "type": "string"
+            "models": {
+               "type": "object",
+               "additionalProperties": true,
+               "description": "Models to serve in llama server (<repo>:<quant>)"
             },
             "serverExtra": {
                "description": "Extra parameters for deployment. See https://github.com/ggerganov/llama.cpp/tree/master/examples/server",
@@ -34,7 +31,7 @@
             "version": {
                "description": "Release of the llamacpp project to use",
                "type": "string",
-               "enum": ["latest", "b8783-1", "b8941-1", "b10894-1", "v0.7.0-1", "v0.8.0-1", "v1.2.0-2"]
+               "enum": ["latest", "b8783-1", "b8941-1", "b10894-1", "v0.7.0-1", "v0.8.0-1", "v1.2.0-2", "v1.2.0-3"]
             },
             "imagePullPolicy": {
                "description": "Image pull policy for the workers",
@@ -47,7 +44,7 @@
                "enum": ["Always", "OnFailure", "Never"]
             }
          },
-         "required": ["repoId", "quant"]
+         "required": ["models"]
       },
       "loadBalancer": {
          "type": "object",

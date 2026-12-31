@@ -2,15 +2,12 @@
 
 port=8080
 extra=""
-quant=""
+preset_path=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --repo_id=*)
-      repo_id="${1#*=}"
-      ;;
-    --quant=*)
-      quant="${1#*=}"
+    --preset_path=*)
+      preset_path="${1#*=}"
       ;;
     --rpc_servers=*)
       rpc_servers="${1#*=}"
@@ -72,17 +69,8 @@ else
   echo "Connecting to workers: "$workers
 fi
 
-if [ -z $quant ]; then
-  model=$repo_id
-else
-  model=$repo_id:$quant
-fi
-
-echo "Using model: "$model
-
 /workspace/llama.cpp/build/bin/llama-server \
-  -hf $model \
-  --alias $repo_id \
+  --models-preset $preset_path \
   --host 0.0.0.0 \
   --port 8080 \
   $workers \

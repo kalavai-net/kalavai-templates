@@ -136,8 +136,7 @@ spec:
           # run model server
           export WORKERS=$(/workspace/get_workers_address.sh --rpc_port=50052 --rpc_servers="${WORKERS_ADDRESSES}")
           /workspace/run_api_server.sh \
-            --repo_id={{ .Values.llamacpp.repoId }} \
-            --quant={{ .Values.llamacpp.quant }} \
+            --preset_path=/workspace/preset/preset.ini \
             --port=8080 \
             --rpc_servers=$WORKERS \
             --extra='{{ .Values.llamacpp.serverExtra}}'
@@ -159,6 +158,9 @@ spec:
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 10
+        volumeMounts:
+        - name: llamacpp-preset
+          mountPath: /workspace/preset/preset.ini
         resources:
           requests:
             {{- include "kalavai-base.cpuResources" . | nindent 12 }}
@@ -172,6 +174,10 @@ spec:
             {{- include "kalavai-base.gpuResources" . | nindent 12 }}
             {{- include "kalavai-base.gpuMemory" . | nindent 12 }}
             {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
+      volumes:
+      - name: llamacpp-preset
+        configMap:
+          name: {{ .Release.Name }}-llamacpp-config
     policy:
     - event: PodFailed
       action: RestartInstance

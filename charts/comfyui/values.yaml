@@ -1,0 +1,13 @@
+hfToken: null
+
+comfyui:
+  version: v0.50.0-1
+  restartPolicy: Always
+
+ingress:
+  enabled: false
+  subdomain: spaces.kalavai.net
+
+resources:
+  backend: cpu
+  

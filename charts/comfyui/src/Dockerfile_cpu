@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+RUN apt update && apt install wget git libgl1 libglib2.0-0 python3-venv -y
+
+WORKDIR /workspace
+
+RUN python3 -m venv /workspace/venv
+
+ENV PATH="/workspace/venv/bin:$PATH"
+
+RUN git clone https://github.com/comfyanonymous/ComfyUI && \
+    cd ComfyUI && \
+    pip install -r requirements.txt --no-cache-dir
+
+WORKDIR /workspace/ComfyUI
+
+# Install custom nodes
+# ComfyUI manager
+RUN cd custom_nodes && git clone https://github.com/ltdrdata/ComfyUI-Manager comfyui-manager
+
+CMD [ "python", "main.py" ]

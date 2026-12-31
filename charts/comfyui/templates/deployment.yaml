@@ -1,0 +1,139 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-comfyui
+  labels:
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
+    component: comfyui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kalavai-base.coreLabels" . | nindent 6 }}
+      component: comfyui
+  template:
+    metadata:
+      labels:
+        {{- include "kalavai-base.coreLabels" . | nindent 8 }}
+        component: comfyui
+        role: leader
+    spec:
+      terminationGracePeriodSeconds: 10
+      {{- include "kalavai-base.runtimeClassName" . | nindent 6 }}
+      {{- include "kalavai-base.priorityClassName" . | nindent 6 }}
+      {{- include "kalavai-base.affinity" . | nindent 6 }}
+      {{- include "kalavai-base.tolerations" . | nindent 6 }}
+      containers:
+      - name: comfyui
+        image: ghcr.io/kalavai-net/comfyui-{{ .Values.resources.backend }}:{{ .Values.comfyui.version }}
+        args:
+        - "--listen"
+        - "0.0.0.0"
+        - "--port"
+        - "8188"
+        - "--multi-user"
+      {{- if eq .Values.resources.backend "cpu" }}
+        - "--cpu"
+      {{- end }}
+        env:
+        {{- include "kalavai-base.envFromSecrets" . | nindent 8 }}
+        {{- if .Values.hfToken }}
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Release.Name}}-comfyui-secret
+              key: hf_token
+        {{- end }}
+        ports:
+        - containerPort: 8188
+          name: main-port
+        resources:
+          requests:
+            {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
+          limits:
+          {{- include "kalavai-base.cpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.memoryResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuResources" . | nindent 12 }}
+            {{- include "kalavai-base.gpuMemory" . | nindent 12 }}
+            {{- include "kalavai-base.ephemeralMemoryResources" . | nindent 12 }}
+        volumeMounts:
+        - name: data
+          mountPath: /app/models
+      volumes:
+    {{- if .Values.pvc.enabled }}
+      - name: data
+        persistentVolumeClaim:
+          claimName: {{ .Release.Name }}-comfyui-pvc
+    {{- else }}
+      - name: data
+        emptyDir:
+          sizeLimit: {{ .Values.resources.workingMemory }}Gi
+    {{- end }}
+      restartPolicy: Always
+---
+{{- if .Values.pvc.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-comfyui-pvc
+  labels:
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
+    component: comfyui
+spec:
+  accessModes:
+  {{- range .Values.pvc.accessModes }}
+    - {{ . }}
+  {{- end }}
+  storageClassName: {{ .Values.pvc.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.pvc.size }}Gi
+
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-comfyui-svc
+  labels:
+    # must have this!
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
+spec:
+  selector:
+    component: comfyui
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
+  ports:
+    - name: main
+      port: 8188
+      targetPort: 8188
+      protocol: TCP
+  {{- if .Values.ingress.enabled }}
+  type: ClusterIP
+  {{- else }}
+  type: NodePort
+  {{- end }}
+---
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-comfyui-ingress
+  labels:
+    {{- include "kalavai-base.coreLabels" . | nindent 4 }}
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: {{ .Release.Name }}-{{ .Release.Namespace }}-comfyui.{{ .Values.ingress.subdomain }}
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-comfyui-svc
+            port:
+              number: 8188 # match internal port
+        path: /
+        pathType: Prefix
+{{- end }}

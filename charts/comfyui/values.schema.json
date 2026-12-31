@@ -1,0 +1,48 @@
+{
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+      "hfToken": {
+         "description": "Huggingface access token, only required to load gated model weights",
+         "type": [
+            "string",
+            "null"
+         ]
+      },
+      "comfyui": {
+         "type": "object",
+         "properties": {
+            "version": {
+               "description": "Release of the ComfyUI project to use",
+               "type": "string",
+               "enum": ["latest", "v0.50.0"]
+            },
+            "imagePullPolicy": {
+               "description": "Image pull policy for the workers",
+               "type": "string",
+               "enum": ["Always", "IfNotPresent", "Never"]
+            },
+            "restartPolicy": {
+               "description": "Restart policy for the workers",
+               "type": "string",
+               "enum": ["Always", "OnFailure", "Never"]
+            }
+         },
+         "required": []
+      },
+      "ingress": {
+         "type": "object",
+         "properties": {
+            "enabled": {
+               "type": "boolean",
+               "description": "Enable ingress for ComfyUI"
+            },
+            "subdomain": {
+               "type": "string",
+               "description": "Subdomain to use for ComfyUI"
+            }
+         }
+      }
+   },
+   "required": []
+}

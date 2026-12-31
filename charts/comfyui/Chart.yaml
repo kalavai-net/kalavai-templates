@@ -1,0 +1,20 @@
+apiVersion: v2
+appVersion: 0.0.1
+description: The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.
+icon: https://comfy.org/icons/comfyicon.svg
+kubeVersion: '>= 1.25.0'
+maintainers:
+- email: carlos@kalavai.net
+  name: Carlos Fernandez Musoles
+  url: https://kalavai.net
+name: comfyui
+sources:
+- https://docs.comfy.org/
+version: 0.0.1
+dependencies:
+- name: kalavai-base
+  version: 0.1.2
+  repository: file://../base
+annotations:
+  status: beta
+  category: image

@@ -9,5 +9,5 @@ data:
     # Models preset config file for all supported models specified in .Values.llamacpp.models dictionary of repo:quant
     {{- range $model, $quant := .Values.llamacpp.models }}
     [{{ $model }}]
-    hf-repo: {{ $model }}:{{ $quant }}
+    hf-repo = {{ $model }}:{{ $quant }}
     {{- end }}

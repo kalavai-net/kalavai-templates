@@ -25,7 +25,7 @@ spec:
       {{- include "kalavai-base.tolerations" . | nindent 6 }}
       containers:
       - name: comfyui
-        image: ghcr.io/kalavai-net/comfyui-{{ .Values.resources.backend }}:{{ .Values.comfyui.version }}
+        image: ghcr.io/kalavai-net/comfyui:{{ .Values.comfyui.version }}
         args:
         - "--listen"
         - "0.0.0.0"

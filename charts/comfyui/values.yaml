@@ -8,6 +8,13 @@ ingress:
   enabled: false
   subdomain: spaces.kalavai.net
 
+pvc:
+  enabled: true
+  storageClassName: longhorn
+  accessModes:
+    - ReadWriteMany
+  size: 16
+
 resources:
   backend: cpu
   

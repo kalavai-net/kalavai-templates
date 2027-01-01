@@ -424,6 +424,31 @@ entries:
       category: image
       status: beta
     apiVersion: v2
+    appVersion: 0.0.3
+    created: "2027-01-01T11:20:43.31457506Z"
+    dependencies:
+    - name: kalavai-base
+      repository: file://../base
+      version: 0.1.2
+    description: The most powerful and modular diffusion model GUI, api and backend
+      with a graph/nodes interface. The fastest local inference engine in the world.
+    digest: 59e2ac12724a6d2e10685aebcada0aeefc492d68048100a7b3ee03d3ecddf811
+    icon: https://comfy.org/icons/comfyicon.svg
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - email: carlos@kalavai.net
+      name: Carlos Fernandez Musoles
+      url: https://kalavai.net
+    name: comfyui
+    sources:
+    - https://docs.comfy.org/
+    urls:
+    - https://github.com/kalavai-net/kalavai-templates/releases/download/comfyui-0.0.3/comfyui-0.0.3.tgz
+    version: 0.0.3
+  - annotations:
+      category: image
+      status: beta
+    apiVersion: v2
     appVersion: 0.0.2
     created: "2027-01-01T10:27:54.835768334Z"
     dependencies:
@@ -8140,4 +8165,4 @@ entries:
     urls:
     - https://github.com/kalavai-net/kalavai-templates/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2027-01-01T10:27:54.836281245Z"
+generated: "2027-01-01T11:20:43.314939523Z"
